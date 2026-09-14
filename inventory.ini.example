@@ -1,0 +1,5 @@
+[workstations]
+localhost ansible_connection=local
+
+[servers]
+server1 ansible_host=server1.example.com ansible_user=your-user
