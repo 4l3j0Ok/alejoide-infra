@@ -3,86 +3,38 @@
   hosts: all
   gather_facts: true
 
-  vars:
-    zsh_custom: "{{ ansible_facts['env']['HOME'] }}/.oh-my-zsh/custom"
+  pre_tasks:
+    - name: Validar distribucion compatible
+      ansible.builtin.assert:
+        that: ansible_facts['distribution'] in ['Alpine', 'Archlinux', 'Debian', 'Fedora', 'Ubuntu']
+        fail_msg: "Distribucion no compatible: {{ ansible_facts['distribution'] }}"
 
-  tasks:
-    - name: Configurar el repositorio oficial de NetBird
-      ansible.builtin.yum_repository:
-        name: netbird
-        description: netbird
-        baseurl: https://pkgs.netbird.io/yum/
-        enabled: true
-        gpgcheck: true
-        gpgkey: https://pkgs.netbird.io/yum/repodata/repomd.xml.key
-        repo_gpgcheck: true
-      become: true
+    - name: Comprobar sudo clasico en Ubuntu 26 o posterior
+      ansible.builtin.stat:
+        path: /usr/bin/sudo.ws
+      register: sudo_ws
+      when:
+        - ansible_facts['distribution'] == 'Ubuntu'
+        - ansible_facts['distribution_major_version'] | int >= 26
 
-    - name: Configurar el repositorio oficial de Docker
-      ansible.builtin.get_url:
-        url: https://download.docker.com/linux/fedora/docker-ce.repo
-        dest: /etc/yum.repos.d/docker-ce.repo
-        mode: "0644"
-      become: true
+    - name: Validar sudo clasico en Ubuntu 26 o posterior
+      ansible.builtin.assert:
+        that: sudo_ws.stat.exists
+        fail_msg: >-
+          Ubuntu 26 usa sudo-rs, incompatible con esta version de Ansible.
+          Instala sudo.ws o actualiza ansible-core.
+      when:
+        - ansible_facts['distribution'] == 'Ubuntu'
+        - ansible_facts['distribution_major_version'] | int >= 26
 
-    - name: Instalar paquetes del sistema
-      ansible.builtin.dnf:
-        name:
-          - containerd.io
-          - docker-buildx-plugin
-          - docker-ce
-          - docker-ce-cli
-          - docker-compose-plugin
-          - fzf
-          - git
-          - netbird
-          - zsh
-        state: present
-      become: true
+    - name: Usar sudo clasico en Ubuntu 26 o posterior
+      ansible.builtin.set_fact:
+        ansible_become_exe: /usr/bin/sudo.ws
+      when:
+        - ansible_facts['distribution'] == 'Ubuntu'
+        - ansible_facts['distribution_major_version'] | int >= 26
 
-    - name: Permitir usar Docker sin sudo
-      ansible.builtin.user:
-        name: "{{ ansible_facts['user_id'] }}"
-        groups: docker
-        append: true
-      become: true
-
-    - name: Habilitar el servicio de Docker
-      ansible.builtin.service:
-        name: docker
-        state: started
-        enabled: true
-      become: true
-
-    - name: Instalar Oh My Zsh
-      ansible.builtin.git:
-        repo: https://github.com/ohmyzsh/ohmyzsh.git
-        dest: "{{ ansible_facts['env']['HOME'] }}/.oh-my-zsh"
-        version: master
-
-    - name: Instalar el tema Powerlevel10k
-      ansible.builtin.git:
-        repo: https://github.com/romkatv/powerlevel10k.git
-        dest: "{{ zsh_custom }}/themes/powerlevel10k"
-        version: master
-        depth: 1
-
-    - name: Instalar plugins de Zsh
-      ansible.builtin.git:
-        repo: "{{ item.repo }}"
-        dest: "{{ zsh_custom }}/plugins/{{ item.name }}"
-        version: master
-      loop:
-        - name: zsh-autosuggestions
-          repo: https://github.com/zsh-users/zsh-autosuggestions.git
-        - name: zsh-syntax-highlighting
-          repo: https://github.com/zsh-users/zsh-syntax-highlighting.git
-
-    - name: Desplegar configuracion de Zsh
-      ansible.builtin.copy:
-        src: "zsh/{{ item }}"
-        dest: "{{ ansible_facts['env']['HOME'] }}/{{ item }}"
-        mode: "0644"
-      loop:
-        - .zshrc
-        - .p10k.zsh
+  roles:
+    - common
+    - docker
+    - netbird

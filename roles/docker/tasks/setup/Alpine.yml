@@ -1,0 +1,9 @@
+---
+- name: Instalar Docker en Alpine
+  ansible.builtin.package:
+    name:
+      - docker
+      - docker-cli-buildx
+      - docker-cli-compose
+    state: present
+  become: true

@@ -1,0 +1,17 @@
+---
+- name: Configurar el repositorio oficial de NetBird
+  ansible.builtin.yum_repository:
+    name: netbird
+    description: netbird
+    baseurl: https://pkgs.netbird.io/yum/
+    enabled: true
+    gpgcheck: true
+    gpgkey: https://pkgs.netbird.io/yum/repodata/repomd.xml.key
+    repo_gpgcheck: true
+  become: true
+
+- name: Instalar NetBird en Fedora
+  ansible.builtin.dnf:
+    name: netbird
+    state: present
+  become: true

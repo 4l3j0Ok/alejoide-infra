@@ -1,0 +1,8 @@
+---
+- name: Instalar NetBird en Alpine
+  ansible.builtin.package:
+    name:
+      - netbird
+      - netbird-openrc
+    state: present
+  become: true

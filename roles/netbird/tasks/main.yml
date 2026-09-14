@@ -1,0 +1,11 @@
+---
+- name: Configurar NetBird para la distribucion
+  ansible.builtin.include_tasks: "setup/{{ ansible_facts['distribution'] }}.yml"
+
+- name: Habilitar el servicio de NetBird
+  ansible.builtin.service:
+    name: netbird
+    state: started
+    enabled: true
+  become: true
+  when: ansible_facts['distribution'] != 'Archlinux'

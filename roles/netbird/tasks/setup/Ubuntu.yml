@@ -1,0 +1,37 @@
+---
+- name: Instalar dependencias para el repositorio APT de NetBird
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - gnupg
+    state: present
+    update_cache: true
+  become: true
+
+- name: Crear directorio de claves APT
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+  become: true
+
+- name: Instalar la clave de NetBird para APT
+  ansible.builtin.get_url:
+    url: https://pkgs.netbird.io/debian/public.key
+    dest: /etc/apt/keyrings/netbird.asc
+    mode: "0644"
+  become: true
+
+- name: Configurar el repositorio oficial de NetBird para APT
+  ansible.builtin.copy:
+    content: "deb [signed-by=/etc/apt/keyrings/netbird.asc] https://pkgs.netbird.io/debian stable main\n"
+    dest: /etc/apt/sources.list.d/netbird.list
+    mode: "0644"
+  become: true
+
+- name: Instalar NetBird en Ubuntu
+  ansible.builtin.apt:
+    name: netbird
+    state: present
+    update_cache: true
+  become: true

@@ -1,0 +1,45 @@
+---
+- name: Cargar paquetes para la distribucion
+  ansible.builtin.include_vars:
+    file: "{{ ansible_facts['distribution'] }}.yml"
+
+- name: Instalar herramientas comunes
+  ansible.builtin.package:
+    name: "{{ common_packages }}"
+    state: present
+  become: true
+
+- name: Instalar Oh My Zsh
+  ansible.builtin.git:
+    repo: https://github.com/ohmyzsh/ohmyzsh.git
+    dest: "{{ ansible_facts['env']['HOME'] }}/.oh-my-zsh"
+    version: master
+
+- name: Instalar el tema Powerlevel10k
+  ansible.builtin.git:
+    repo: https://github.com/romkatv/powerlevel10k.git
+    dest: "{{ ansible_facts['env']['HOME'] }}/.oh-my-zsh/custom/themes/powerlevel10k"
+    version: master
+    depth: 1
+
+- name: Instalar plugins de Zsh
+  ansible.builtin.git:
+    repo: "{{ item.repo }}"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.oh-my-zsh/custom/plugins/{{ item.name }}"
+    version: master
+  loop:
+    - name: fzf-tab
+      repo: https://github.com/Aloxaf/fzf-tab.git
+    - name: zsh-autosuggestions
+      repo: https://github.com/zsh-users/zsh-autosuggestions.git
+    - name: zsh-syntax-highlighting
+      repo: https://github.com/zsh-users/zsh-syntax-highlighting.git
+
+- name: Desplegar configuracion de Zsh
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/zsh/{{ item }}"
+    dest: "{{ ansible_facts['env']['HOME'] }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - .zshrc
+    - .p10k.zsh

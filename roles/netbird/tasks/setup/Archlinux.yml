@@ -1,0 +1,6 @@
+---
+- name: Informar que NetBird no se automatiza en Arch Linux
+  ansible.builtin.fail:
+    msg: >-
+      NetBird solo esta disponible mediante AUR en Arch Linux. Instalalo y
+      revisa su PKGBUILD manualmente antes de ejecutar este playbook.

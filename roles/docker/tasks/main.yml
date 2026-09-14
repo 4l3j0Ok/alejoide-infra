@@ -1,0 +1,17 @@
+---
+- name: Configurar Docker para la distribucion
+  ansible.builtin.include_tasks: "setup/{{ ansible_facts['distribution'] }}.yml"
+
+- name: Permitir usar Docker sin sudo
+  ansible.builtin.user:
+    name: "{{ ansible_facts['user_id'] }}"
+    groups: docker
+    append: true
+  become: true
+
+- name: Habilitar el servicio de Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+  become: true
