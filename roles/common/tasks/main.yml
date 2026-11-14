@@ -2,6 +2,7 @@
 - name: Cargar paquetes para la distribucion
   ansible.builtin.include_vars:
     file: "{{ ansible_facts['distribution'] }}.yml"
+  tags: always
 
 - name: Instalar herramientas comunes
   ansible.builtin.package:
@@ -43,3 +44,37 @@
   loop:
     - .zshrc
     - .p10k.zsh
+
+- name: Instalar utilidades de terminfo
+  ansible.builtin.package:
+    name: "{{ terminfo_packages }}"
+    state: present
+  become: true
+  tags: terminfo
+
+- name: Comprobar terminfo de xterm-ghostty
+  ansible.builtin.command: infocmp xterm-ghostty
+  register: terminfo_ghostty
+  changed_when: false
+  failed_when: false
+  tags: terminfo
+
+- name: Copiar definicion de terminfo de xterm-ghostty
+  ansible.builtin.copy:
+    src: xterm-ghostty.terminfo
+    dest: /tmp/xterm-ghostty.terminfo
+    mode: "0644"
+  when: terminfo_ghostty.rc != 0
+  tags: terminfo
+
+- name: Instalar terminfo de xterm-ghostty en ~/.terminfo
+  ansible.builtin.command: tic -x -o {{ ansible_facts['env']['HOME'] }}/.terminfo /tmp/xterm-ghostty.terminfo
+  when: terminfo_ghostty.rc != 0
+  tags: terminfo
+
+- name: Eliminar archivo temporal de terminfo
+  ansible.builtin.file:
+    path: /tmp/xterm-ghostty.terminfo
+    state: absent
+  when: terminfo_ghostty.rc != 0
+  tags: terminfo

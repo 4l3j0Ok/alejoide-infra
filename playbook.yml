@@ -8,11 +8,13 @@
       ansible.builtin.assert:
         that: ansible_facts['distribution'] in ['Alpine', 'Archlinux', 'Debian', 'Fedora', 'Ubuntu']
         fail_msg: "Distribucion no compatible: {{ ansible_facts['distribution'] }}"
+      tags: always
 
     - name: Comprobar sudo clasico en Ubuntu 26 o posterior
       ansible.builtin.stat:
         path: /usr/bin/sudo.ws
       register: sudo_ws
+      tags: always
       when:
         - ansible_facts['distribution'] == 'Ubuntu'
         - ansible_facts['distribution_major_version'] | int >= 26
@@ -23,6 +25,7 @@
         fail_msg: >-
           Ubuntu 26 usa sudo-rs, incompatible con esta version de Ansible.
           Instala sudo.ws o actualiza ansible-core.
+      tags: always
       when:
         - ansible_facts['distribution'] == 'Ubuntu'
         - ansible_facts['distribution_major_version'] | int >= 26
@@ -30,6 +33,7 @@
     - name: Usar sudo clasico en Ubuntu 26 o posterior
       ansible.builtin.set_fact:
         ansible_become_exe: /usr/bin/sudo.ws
+      tags: always
       when:
         - ansible_facts['distribution'] == 'Ubuntu'
         - ansible_facts['distribution_major_version'] | int >= 26

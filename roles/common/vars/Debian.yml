@@ -3,3 +3,6 @@ common_packages:
   - fzf
   - git
   - zsh
+
+terminfo_packages:
+  - ncurses-bin
