@@ -1,0 +1,50 @@
+---
+- name: Instalar CaskaydiaCove Nerd Font Mono para el usuario
+  ansible.windows.win_powershell:
+    parameters:
+      FontUrl: "{{ windows_nerd_font_url }}"
+    script: |
+      [CmdletBinding()]
+      param([string]$FontUrl)
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $fontsDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+      if (Test-Path (Join-Path $fontsDir 'CaskaydiaCoveNerdFontMono-Regular.ttf')) { return }
+      $zip = Join-Path $env:TEMP 'CascadiaCode.zip'
+      $dir = Join-Path $env:TEMP 'cascadia-nerd-font'
+      Invoke-WebRequest $FontUrl -OutFile $zip -UseBasicParsing
+      Expand-Archive $zip $dir -Force
+      New-Item -ItemType Directory -Force $fontsDir | Out-Null
+      Get-ChildItem $dir -Filter 'CaskaydiaCoveNerdFontMono-*.ttf' | ForEach-Object {
+        Copy-Item $_.FullName $fontsDir -Force
+        New-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts' `
+          -Name ($_.BaseName + ' (TrueType)') -Value (Join-Path $fontsDir $_.Name) `
+          -PropertyType String -Force | Out-Null
+      }
+      Remove-Item $zip, $dir -Recurse -Force
+      $Ansible.Changed = $true
+
+- name: Crear carpeta de configuracion de Windows Terminal
+  ansible.windows.win_file:
+    path: "{{ windows_terminal_state_dir }}"
+    state: directory
+
+# Windows Terminal reescribe settings.json con su propio formato al cargarlo, asi que no se
+# puede comparar el archivo: se guarda el hash de la version del repo y se redespliega solo si cambia.
+- name: Comprobar si existe settings.json
+  ansible.windows.win_stat:
+    path: "{{ windows_terminal_state_dir }}\\settings.json"
+  register: windows_terminal_settings
+
+- name: Registrar version desplegada de settings.json
+  ansible.windows.win_copy:
+    dest: "{{ windows_terminal_state_dir }}\\settings.json.ansible-sha256"
+    content: "{{ lookup('ansible.builtin.file', 'terminal-settings.json') | hash('sha256') }}\n"
+  register: windows_terminal_marker
+
+- name: Desplegar settings.json de Windows Terminal
+  ansible.windows.win_copy:
+    src: terminal-settings.json
+    dest: "{{ windows_terminal_state_dir }}\\settings.json"
+    backup: true
+  when: windows_terminal_marker is changed or not windows_terminal_settings.stat.exists

@@ -1,0 +1,19 @@
+---
+virtualization_packages:
+  - qemu-full
+  - libvirt
+  - virt-install
+  - virt-manager
+  - edk2-ovmf
+  - swtpm
+  - dnsmasq
+  - iptables-nft
+  - virtiofsd
+
+virtualization_services:
+  - libvirtd.service
+  - virtlogd.service
+
+virtualization_user_groups:
+  - libvirt
+  - kvm

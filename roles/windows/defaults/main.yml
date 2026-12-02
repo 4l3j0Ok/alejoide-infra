@@ -1,0 +1,39 @@
+---
+windows_msys2_root: 'C:\msys64'
+windows_msys2_installer_url: https://github.com/msys2/msys2-installer/releases/latest/download/msys2-x86_64-latest.exe
+
+windows_msys2_packages:
+  - zsh
+  - git
+  - coreutils
+  - findutils
+  - grep
+  - sed
+  - gawk
+  - diffutils
+  - tar
+  - gzip
+  - less
+  - which
+  - curl
+  - openssh
+  - mingw-w64-ucrt-x86_64-fzf
+  - mingw-w64-ucrt-x86_64-jq
+
+windows_nerd_font_url: https://github.com/ryanoasis/nerd-fonts/releases/latest/download/CascadiaCode.zip
+
+# Shell que abre `ssh host`. Ansible sigue funcionando con zsh (usa powershell -EncodedCommand).
+# Para volver al comportamiento por defecto de Windows: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+windows_ssh_default_shell: "{{ windows_msys2_root }}\\usr\\bin\\zsh.exe"
+
+# Claves publicas que pueden entrar por SSH a una cuenta administradora
+# (sshd ignora ~\.ssh\authorized_keys para administradores).
+windows_admin_authorized_keys: []
+
+windows_enable_rdp: true
+
+# Paquetes instalados con winget (IDs exactos)
+windows_winget_packages:
+  - vim.vim
+
+windows_terminal_state_dir: "{{ ansible_facts['env']['LOCALAPPDATA'] }}\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\LocalState"

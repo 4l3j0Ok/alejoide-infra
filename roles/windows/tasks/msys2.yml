@@ -1,0 +1,37 @@
+---
+- name: Comprobar si MSYS2 esta instalado
+  ansible.windows.win_stat:
+    path: "{{ windows_msys2_root }}\\usr\\bin\\bash.exe"
+  register: msys2_bash
+
+- name: Descargar el instalador de MSYS2
+  ansible.windows.win_get_url:
+    url: "{{ windows_msys2_installer_url }}"
+    dest: 'C:\Windows\Temp\msys2-installer.exe'
+  when: not msys2_bash.stat.exists
+
+- name: Instalar MSYS2
+  ansible.windows.win_command:
+    argv:
+      - 'C:\Windows\Temp\msys2-installer.exe'
+      - in
+      - --confirm-command
+      - --accept-messages
+      - --root
+      - "{{ windows_msys2_root }}"
+  when: not msys2_bash.stat.exists
+
+- name: Usar la carpeta de usuario de Windows como HOME en MSYS2
+  ansible.windows.win_lineinfile:
+    path: "{{ windows_msys2_root }}\\etc\\nsswitch.conf"
+    regexp: '^db_home:'
+    line: 'db_home: windows'
+
+- name: Instalar paquetes de MSYS2
+  ansible.windows.win_command:
+    argv:
+      - "{{ windows_msys2_root }}\\usr\\bin\\bash.exe"
+      - -lc
+      - "pacman -S --noconfirm --needed {{ windows_msys2_packages | join(' ') }}"
+  register: msys2_pacman
+  changed_when: "'installing ' in msys2_pacman.stdout"

@@ -1,0 +1,326 @@
+{
+    "$help": "https://aka.ms/terminal-documentation",
+    "$schema": "https://aka.ms/terminal-profiles-schema",
+    "defaultProfile": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+    "theme": "dark",
+    "tabWidthMode": "compact",
+    "tabSwitcherMode": "inOrder",
+    "copyOnSelect": false,
+    "copyFormatting": "none",
+    "confirmCloseAllTabs": false,
+    "windowingBehavior": "useExisting",
+    "firstWindowPreference": "persistedWindowLayout",
+    "startOnUserLogin": false,
+    "snapToGridOnResize": false,
+    "focusFollowMouse": false,
+    "multiLinePasteWarning": false,
+    "largePasteWarning": false,
+    "profiles": {
+        "defaults": {
+            "colorScheme": "Pure Black",
+            "font": {
+                "face": "CaskaydiaCove Nerd Font Mono",
+                "size": 13,
+                "weight": "normal"
+            },
+            "lineHeight": 1.1,
+            "cursorShape": "bar",
+            "padding": "12, 10",
+            "opacity": 100,
+            "useAcrylic": false,
+            "historySize": 100000,
+            "scrollbarState": "hidden",
+            "antialiasingMode": "cleartype",
+            "altGrAliasing": true,
+            "closeOnExit": "graceful"
+        },
+        "list": [
+            {
+                "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+                "name": "Windows PowerShell",
+                "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                "hidden": false
+            },
+            {
+                "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
+                "name": "Símbolo del sistema",
+                "commandline": "%SystemRoot%\\System32\\cmd.exe",
+                "hidden": false
+            },
+            {
+                "guid": "{b9d1a6c4-3f0e-4e55-9a31-5c2f7d8e1a01}",
+                "name": "MSYS2 zsh (UCRT64)",
+                "commandline": "C:\\msys64\\msys2_shell.cmd -defterm -here -no-start -use-full-path -ucrt64 -shell zsh",
+                "startingDirectory": "%USERPROFILE%",
+                "icon": "C:\\msys64\\ucrt64.ico",
+                "hidden": false
+            },
+            {
+                "guid": "{b9d1a6c4-3f0e-4e55-9a31-5c2f7d8e1a02}",
+                "name": "MSYS2 bash (MSYS)",
+                "commandline": "C:\\msys64\\msys2_shell.cmd -defterm -here -no-start -use-full-path -msys -shell bash",
+                "startingDirectory": "%USERPROFILE%",
+                "icon": "C:\\msys64\\msys2.ico",
+                "hidden": false
+            },
+            {
+                "guid": "{b9d1a6c4-3f0e-4e55-9a31-5c2f7d8e1a03}",
+                "name": "MSYS2 zsh (MSYS)",
+                "commandline": "C:\\msys64\\msys2_shell.cmd -defterm -here -no-start -use-full-path -msys -shell zsh",
+                "startingDirectory": "%USERPROFILE%",
+                "icon": "C:\\msys64\\msys2.ico",
+                "hidden": false
+            }
+        ]
+    },
+    "schemes": [
+        {
+            "name": "Pure Black",
+            "background": "#000000",
+            "foreground": "#E6E6E6",
+            "cursorColor": "#FFFFFF",
+            "selectionBackground": "#2A2A2A",
+            "black": "#1C1C1C",
+            "red": "#FF5F6D",
+            "green": "#7EE787",
+            "yellow": "#F2CC60",
+            "blue": "#79C0FF",
+            "purple": "#D2A8FF",
+            "cyan": "#56D4DD",
+            "white": "#C9C9C9",
+            "brightBlack": "#5C5C5C",
+            "brightRed": "#FF7B86",
+            "brightGreen": "#9BF0A3",
+            "brightYellow": "#FFE08A",
+            "brightBlue": "#A5D6FF",
+            "brightPurple": "#E2C5FF",
+            "brightCyan": "#8BE9F0",
+            "brightWhite": "#FFFFFF"
+        }
+    ],
+    "actions": [
+        {
+            "command": {
+                "action": "newTab"
+            },
+            "id": "User.newTab"
+        },
+        {
+            "command": {
+                "action": "newWindow"
+            },
+            "id": "User.newWindow"
+        },
+        {
+            "command": {
+                "action": "closeTab"
+            },
+            "id": "User.closeTab"
+        },
+        {
+            "command": {
+                "action": "closePane"
+            },
+            "id": "User.closePane"
+        },
+        {
+            "command": {
+                "action": "splitPane",
+                "split": "right"
+            },
+            "id": "User.splitRight"
+        },
+        {
+            "command": {
+                "action": "splitPane",
+                "split": "down"
+            },
+            "id": "User.splitDown"
+        },
+        {
+            "command": {
+                "action": "resizePane",
+                "direction": "right"
+            },
+            "id": "User.resizeRight"
+        },
+        {
+            "command": {
+                "action": "resizePane",
+                "direction": "left"
+            },
+            "id": "User.resizeLeft"
+        },
+        {
+            "command": {
+                "action": "nextTab"
+            },
+            "id": "User.nextTab"
+        },
+        {
+            "command": {
+                "action": "prevTab"
+            },
+            "id": "User.prevTab"
+        },
+        {
+            "command": {
+                "action": "moveTab",
+                "direction": "backward"
+            },
+            "id": "User.moveTabBack"
+        },
+        {
+            "command": {
+                "action": "moveTab",
+                "direction": "forward"
+            },
+            "id": "User.moveTabForward"
+        },
+        {
+            "command": {
+                "action": "toggleFullscreen"
+            },
+            "id": "User.fullscreen"
+        },
+        {
+            "command": {
+                "action": "moveFocus",
+                "direction": "left"
+            },
+            "id": "User.focusLeft"
+        },
+        {
+            "command": {
+                "action": "moveFocus",
+                "direction": "down"
+            },
+            "id": "User.focusDown"
+        },
+        {
+            "command": {
+                "action": "moveFocus",
+                "direction": "up"
+            },
+            "id": "User.focusUp"
+        },
+        {
+            "command": {
+                "action": "moveFocus",
+                "direction": "right"
+            },
+            "id": "User.focusRight"
+        },
+        {
+            "command": "commandPalette",
+            "id": "User.palette"
+        },
+        {
+            "command": {
+                "action": "copy",
+                "singleLine": false
+            },
+            "id": "User.copy"
+        },
+        {
+            "command": "paste",
+            "id": "User.paste"
+        },
+        {
+            "command": {
+                "action": "globalSummon",
+                "name": "_quake",
+                "dropdownDuration": 150,
+                "monitor": "toMouse",
+                "toggleVisibility": true
+            },
+            "id": "User.quake"
+        }
+    ],
+    "keybindings": [
+        {
+            "id": "User.newTab",
+            "keys": "ctrl+shift+t"
+        },
+        {
+            "id": "User.newWindow",
+            "keys": "ctrl+shift+n"
+        },
+        {
+            "id": "User.closeTab",
+            "keys": "ctrl+shift+w"
+        },
+        {
+            "id": "User.closePane",
+            "keys": "ctrl+shift+x"
+        },
+        {
+            "id": "User.splitRight",
+            "keys": "ctrl+shift+9"
+        },
+        {
+            "id": "User.splitDown",
+            "keys": "ctrl+shift+8"
+        },
+        {
+            "id": "User.resizeRight",
+            "keys": "ctrl+shift+]"
+        },
+        {
+            "id": "User.resizeLeft",
+            "keys": "ctrl+shift+["
+        },
+        {
+            "id": "User.nextTab",
+            "keys": "shift+right"
+        },
+        {
+            "id": "User.prevTab",
+            "keys": "shift+left"
+        },
+        {
+            "id": "User.moveTabBack",
+            "keys": "ctrl+shift+left"
+        },
+        {
+            "id": "User.moveTabForward",
+            "keys": "ctrl+shift+right"
+        },
+        {
+            "id": "User.fullscreen",
+            "keys": "f11"
+        },
+        {
+            "id": "User.focusLeft",
+            "keys": "alt+h"
+        },
+        {
+            "id": "User.focusDown",
+            "keys": "alt+j"
+        },
+        {
+            "id": "User.focusUp",
+            "keys": "alt+k"
+        },
+        {
+            "id": "User.focusRight",
+            "keys": "alt+l"
+        },
+        {
+            "id": "User.palette",
+            "keys": "ctrl+shift+p"
+        },
+        {
+            "id": "User.copy",
+            "keys": "ctrl+c"
+        },
+        {
+            "id": "User.paste",
+            "keys": "ctrl+v"
+        },
+        {
+            "id": "User.quake",
+            "keys": "win+`"
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+---
+virtualization_packages:
+  - '@virtualization'
+  - swtpm
+  - swtpm-tools
+  - edk2-ovmf
+  - virtiofsd
+
+virtualization_services:
+  - virtqemud.socket
+  - virtnetworkd.socket
+  - virtstoraged.socket
+  - virtnodedevd.socket
+  - virtsecretd.socket
+  - virtinterfaced.socket
+  - virtlogd.socket
+
+virtualization_user_groups:
+  - libvirt

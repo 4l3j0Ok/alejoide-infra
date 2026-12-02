@@ -1,0 +1,26 @@
+---
+- name: Validar que el destino es Windows
+  ansible.builtin.assert:
+    that: ansible_facts['os_family'] == 'Windows'
+    fail_msg: "El rol windows solo se aplica a hosts Windows, no a {{ ansible_facts['os_family'] }}"
+  tags: always
+
+- name: Instalar MSYS2 y herramientas GNU
+  ansible.builtin.import_tasks: msys2.yml
+  tags: msys2
+
+- name: Instalar paquetes con winget
+  ansible.builtin.import_tasks: winget.yml
+  tags: winget
+
+- name: Configurar zsh, Oh My Zsh y terminfo
+  ansible.builtin.import_tasks: zsh.yml
+  tags: zsh
+
+- name: Configurar Windows Terminal y fuente
+  ansible.builtin.import_tasks: terminal.yml
+  tags: terminal
+
+- name: Configurar acceso remoto (SSH y RDP)
+  ansible.builtin.import_tasks: remote.yml
+  tags: remote

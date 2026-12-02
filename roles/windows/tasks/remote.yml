@@ -1,0 +1,50 @@
+---
+- name: Autorizar claves SSH de administradores
+  ansible.windows.win_lineinfile:
+    path: 'C:\ProgramData\ssh\administrators_authorized_keys'
+    line: "{{ item }}"
+    create: true
+  loop: "{{ windows_admin_authorized_keys }}"
+  when: windows_admin_authorized_keys | length > 0
+  register: windows_admin_keys
+
+# sshd ignora el archivo si tiene permisos mas abiertos que Administrators y SYSTEM.
+- name: Restringir permisos de administrators_authorized_keys
+  ansible.windows.win_command:
+    argv:
+      - icacls.exe
+      - 'C:\ProgramData\ssh\administrators_authorized_keys'
+      - /inheritance:r
+      - /grant
+      - 'Administrators:F'
+      - /grant
+      - 'SYSTEM:F'
+  when: windows_admin_keys is changed
+
+- name: Habilitar escritorio remoto (RDP)
+  ansible.windows.win_regedit:
+    path: 'HKLM:\System\CurrentControlSet\Control\Terminal Server'
+    name: fDenyTSConnections
+    data: 0
+    type: dword
+  when: windows_enable_rdp | bool
+
+- name: Abrir el firewall para RDP
+  community.windows.win_firewall_rule:
+    name: Remote Desktop
+    group: Escritorio remoto
+    localport: 3389
+    protocol: tcp
+    direction: in
+    action: allow
+    state: present
+    enabled: true
+  when: windows_enable_rdp | bool
+
+# Se deja al final: la shell de SSH cambia a zsh a partir de la siguiente conexion.
+- name: Usar zsh como shell por defecto de SSH
+  ansible.windows.win_regedit:
+    path: 'HKLM:\SOFTWARE\OpenSSH'
+    name: DefaultShell
+    data: "{{ windows_ssh_default_shell }}"
+    type: string

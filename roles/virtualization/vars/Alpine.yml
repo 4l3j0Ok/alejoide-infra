@@ -1,0 +1,18 @@
+---
+virtualization_packages:
+  - qemu-system-x86_64
+  - qemu-img
+  - libvirt
+  - libvirt-daemon
+  - libvirt-qemu
+  - virt-install
+  - ovmf
+  - swtpm
+  - dnsmasq
+
+virtualization_services:
+  - libvirtd
+
+virtualization_user_groups:
+  - libvirt
+  - kvm

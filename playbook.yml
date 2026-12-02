@@ -1,6 +1,6 @@
 ---
 - name: Configurar herramientas personales
-  hosts: all
+  hosts: all:!windows
   gather_facts: true
 
   pre_tasks:

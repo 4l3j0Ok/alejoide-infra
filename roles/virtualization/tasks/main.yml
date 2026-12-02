@@ -1,0 +1,63 @@
+---
+- name: Cargar paquetes para la distribucion
+  ansible.builtin.include_vars:
+    file: "{{ ansible_facts['distribution'] }}.yml"
+  tags: always
+
+- name: Instalar paquetes de virtualizacion
+  ansible.builtin.package:
+    name: "{{ virtualization_packages }}"
+    state: present
+  become: true
+
+- name: Habilitar los servicios de libvirt
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: "{{ virtualization_services }}"
+  become: true
+
+- name: Permitir gestionar VMs sin sudo
+  ansible.builtin.user:
+    name: "{{ ansible_facts['user_id'] }}"
+    groups: "{{ virtualization_user_groups }}"
+    append: true
+  become: true
+
+- name: Comprobar que el CPU expone virtualizacion por hardware
+  ansible.builtin.stat:
+    path: /dev/kvm
+  register: virtualization_kvm
+
+- name: Avisar si falta /dev/kvm
+  ansible.builtin.fail:
+    msg: >-
+      /dev/kvm no existe. Activa VT-x/AMD-V en la BIOS o, si es una VM,
+      la virtualizacion anidada.
+  when: not virtualization_kvm.stat.exists
+
+- name: Consultar la red por defecto de libvirt
+  ansible.builtin.command: virsh -c qemu:///system net-info default
+  environment:
+    LC_ALL: C
+  register: virtualization_net
+  changed_when: false
+  failed_when: false
+  become: true
+
+- name: Iniciar la red por defecto de libvirt
+  ansible.builtin.command: virsh -c qemu:///system net-start default
+  become: true
+  changed_when: true
+  when:
+    - virtualization_net.rc == 0
+    - virtualization_net.stdout is regex('Active:\s+no')
+
+- name: Iniciar la red por defecto de libvirt al arrancar
+  ansible.builtin.command: virsh -c qemu:///system net-autostart default
+  become: true
+  changed_when: true
+  when:
+    - virtualization_net.rc == 0
+    - virtualization_net.stdout is regex('Autostart:\s+no')

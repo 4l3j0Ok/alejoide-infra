@@ -1,0 +1,7 @@
+---
+- name: Configurar equipos y VMs Windows
+  hosts: windows
+  gather_facts: true
+
+  roles:
+    - windows

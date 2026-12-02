@@ -1,0 +1,84 @@
+---
+- name: Crear carpeta de configuracion global de zsh
+  ansible.windows.win_file:
+    path: "{{ windows_msys2_root }}\\etc\\zsh"
+    state: directory
+
+# zsh lanzado por sshd no pasa por /etc/profile: sin esto no encuentra cp, grep, fzf...
+- name: Definir PATH de zsh para sesiones sin login
+  ansible.windows.win_copy:
+    dest: "{{ windows_msys2_root }}\\etc\\zsh\\zshenv"
+    content: "export PATH=/ucrt64/bin:/usr/bin:/bin:$PATH MSYSTEM=UCRT64\n"
+
+- name: Instalar Oh My Zsh
+  ansible.windows.win_command:
+    argv:
+      - "{{ windows_msys2_root }}\\usr\\bin\\git.exe"
+      - clone
+      - --depth=1
+      - https://github.com/ohmyzsh/ohmyzsh.git
+      - "{{ ansible_facts['env']['USERPROFILE'] }}\\.oh-my-zsh"
+    creates: "{{ ansible_facts['env']['USERPROFILE'] }}\\.oh-my-zsh\\oh-my-zsh.sh"
+
+- name: Instalar tema y plugins de zsh
+  ansible.windows.win_command:
+    argv:
+      - "{{ windows_msys2_root }}\\usr\\bin\\git.exe"
+      - clone
+      - --depth=1
+      - "{{ item.repo }}"
+      - "{{ ansible_facts['env']['USERPROFILE'] }}\\.oh-my-zsh\\custom\\{{ item.dir }}"
+    creates: "{{ ansible_facts['env']['USERPROFILE'] }}\\.oh-my-zsh\\custom\\{{ item.dir }}"
+  loop:
+    - dir: themes\powerlevel10k
+      repo: https://github.com/romkatv/powerlevel10k.git
+    - dir: plugins\fzf-tab
+      repo: https://github.com/Aloxaf/fzf-tab.git
+    - dir: plugins\zsh-autosuggestions
+      repo: https://github.com/zsh-users/zsh-autosuggestions.git
+    - dir: plugins\zsh-syntax-highlighting
+      repo: https://github.com/zsh-users/zsh-syntax-highlighting.git
+
+- name: Desplegar .zshrc adaptado a MSYS2
+  ansible.windows.win_copy:
+    src: zshrc
+    dest: "{{ ansible_facts['env']['USERPROFILE'] }}\\.zshrc"
+
+- name: Desplegar .p10k.zsh
+  ansible.windows.win_copy:
+    src: "{{ playbook_dir }}/zsh/.p10k.zsh"
+    dest: "{{ ansible_facts['env']['USERPROFILE'] }}\\.p10k.zsh"
+
+# Sin esta definicion zsh no sabe redibujar la linea desde Ghostty (caracteres duplicados y restos).
+- name: Comprobar terminfo de xterm-ghostty
+  ansible.windows.win_command:
+    argv:
+      - "{{ windows_msys2_root }}\\usr\\bin\\bash.exe"
+      - -lc
+      - infocmp xterm-ghostty
+  register: windows_terminfo_ghostty
+  changed_when: false
+  failed_when: false
+  tags: terminfo
+
+- name: Copiar definicion de terminfo de xterm-ghostty
+  ansible.windows.win_copy:
+    src: "{{ role_path }}/../common/files/xterm-ghostty.terminfo"
+    dest: 'C:\Windows\Temp\xterm-ghostty.terminfo'
+  when: windows_terminfo_ghostty.rc != 0
+  tags: terminfo
+
+- name: Instalar terminfo de xterm-ghostty en ~/.terminfo
+  ansible.windows.win_command:
+    argv:
+      - "{{ windows_msys2_root }}\\usr\\bin\\bash.exe"
+      - -lc
+      - tic -x -o ~/.terminfo /c/Windows/Temp/xterm-ghostty.terminfo
+  when: windows_terminfo_ghostty.rc != 0
+  tags: terminfo
+
+- name: Eliminar archivo temporal de terminfo
+  ansible.windows.win_file:
+    path: 'C:\Windows\Temp\xterm-ghostty.terminfo'
+    state: absent
+  tags: terminfo

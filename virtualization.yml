@@ -1,0 +1,22 @@
+---
+- name: Habilitar virtualizacion KVM/libvirt
+  hosts: all:!windows
+  gather_facts: true
+
+  pre_tasks:
+    - name: Validar distribucion compatible
+      ansible.builtin.assert:
+        that: ansible_facts['distribution'] in ['Alpine', 'Archlinux', 'Debian', 'Fedora', 'Ubuntu']
+        fail_msg: "Distribucion no compatible: {{ ansible_facts['distribution'] }}"
+      tags: always
+
+    - name: Usar sudo clasico en Ubuntu 26 o posterior
+      ansible.builtin.set_fact:
+        ansible_become_exe: /usr/bin/sudo.ws
+      tags: always
+      when:
+        - ansible_facts['distribution'] == 'Ubuntu'
+        - ansible_facts['distribution_major_version'] | int >= 26
+
+  roles:
+    - virtualization
