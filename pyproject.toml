@@ -1,0 +1,19 @@
+[project]
+name = "alejoide-infra"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "4l3j0Ok", email = "asarmiento@leafnoise.io" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "ansible>=15.1.0",
+]
+
+[project.scripts]
+alejoide-infra = "alejoide_infra:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
